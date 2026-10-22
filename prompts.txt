@@ -1,0 +1,18 @@
+1
+Hands-on Explore: Prompting
+prompt:
+explain the project shortly
+2
+Create Product domain class with Id, Name, Description, Price and ImageUrl properties in a new folder named Models.
+3
+Hands-on: Building the EShop Product Business Logic using this prompt:
+
+I need to implement the business logic and Minimal APIs for the ‘Product’ domain model in the ‘ApiService’ project. Please plan and execute the following steps:
+
+1. **ProductService.cs**: Create a new class in Services folder that manages an in-memory ‘List<Product>’. Seed this list in the constructor with 5 realistic e-commerce products. Implement standard CRUD methods.: GetAll, GetByID, Create, Update, Delete.
+2. **ProductEndpoints.cs**: Create a static class in Endpoints folder with an extension method ‘MapProductEndpoints(this IEndpointRouterBuilder app)’. Use MinimalAPIs to expose CRUD operations from ‘ProductService’.
+3. **Program.cs**: Update the DI container to register ‘ProductService’ as a Singleton (to persist the in-memory list during the app lifecycle) and call ‘MapProductEndpoints()’.
+4. **ApiService.http**: Add complete HTTP request examples to test all 5 endpoints (GET all, GET byID, POST new, PUT update, DELETE). Include valid JSON request bodies matching the Product model.
+Ensure the code follows modern C# 12 and .Net 10 Minimal API best practices.
+
+-- allow permissions

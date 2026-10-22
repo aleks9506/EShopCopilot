@@ -1,6 +1,36 @@
 @ApiService_HostAddress = http://localhost:5432
 
-GET {{ApiService_HostAddress}}/weatherforecast/
+### Get all products
+GET {{ApiService_HostAddress}}/api/products
 Accept: application/json
+
+### Get product by ID
+GET {{ApiService_HostAddress}}/api/products/1
+Accept: application/json
+
+### Create a new product
+POST {{ApiService_HostAddress}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Smart Fitness Watch",
+  "description": "Water-resistant smartwatch with heart-rate tracking, GPS and 7-day battery.",
+  "price": 159.99,
+  "imageUrl": "https://example.com/images/watch.jpg"
+}
+
+### Update an existing product
+PUT {{ApiService_HostAddress}}/api/products/1
+Content-Type: application/json
+
+{
+  "name": "Wireless Noise-Cancelling Headphones (2nd Gen)",
+  "description": "Updated over-ear Bluetooth headphones with improved ANC and 40-hour battery life.",
+  "price": 219.99,
+  "imageUrl": "https://example.com/images/headphones-v2.jpg"
+}
+
+### Delete a product
+DELETE {{ApiService_HostAddress}}/api/products/2
 
 ###

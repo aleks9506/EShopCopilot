@@ -1,3 +1,6 @@
+using EShop.ApiService.Endpoints;
+using EShop.ApiService.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add service defaults & Aspire client integrations.
@@ -8,6 +11,7 @@ builder.Services.AddProblemDetails();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton<ProductService>();
 
 var app = builder.Build();
 
@@ -20,5 +24,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapDefaultEndpoints();
+
+app.MapProductEndpoints();
 
 app.Run();

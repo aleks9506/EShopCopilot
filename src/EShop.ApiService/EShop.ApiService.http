@@ -34,3 +34,62 @@ Content-Type: application/json
 DELETE {{ApiService_HostAddress}}/api/products/2
 
 ###
+
+### Get all orders
+GET {{ApiService_HostAddress}}/api/orders
+Accept: application/json
+
+### Get order by ID
+GET {{ApiService_HostAddress}}/api/orders/1
+Accept: application/json
+
+### Create a new order
+POST {{ApiService_HostAddress}}/api/orders
+Content-Type: application/json
+
+{
+  "customerName": "Jordan Smith",
+  "customerEmail": "jordan.smith@example.com",
+  "orderDate": "2026-10-26T15:00:00Z",
+  "totalAmount": 199.99,
+  "items": [
+    {
+      "productId": 1,
+      "productName": "Wireless Noise-Cancelling Headphones",
+      "quantity": 1,
+      "unitPrice": 199.99
+    }
+  ],
+  "status": "Pending"
+}
+
+### Update an existing order
+PUT {{ApiService_HostAddress}}/api/orders/1
+Content-Type: application/json
+
+{
+  "customerName": "Avery Johnson",
+  "customerEmail": "avery.johnson@example.com",
+  "orderDate": "2026-10-20T14:30:00Z",
+  "totalAmount": 309.89,
+  "items": [
+    {
+      "productId": 1,
+      "productName": "Wireless Noise-Cancelling Headphones",
+      "quantity": 1,
+      "unitPrice": 199.99
+    },
+    {
+      "productId": 5,
+      "productName": "Portable SSD 1TB",
+      "quantity": 1,
+      "unitPrice": 109.90
+    }
+  ],
+  "status": "Shipped"
+}
+
+### Delete an order
+DELETE {{ApiService_HostAddress}}/api/orders/2
+
+###

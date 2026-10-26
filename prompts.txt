@@ -16,3 +16,19 @@ I need to implement the business logic and Minimal APIs for the ‘Product’ do
 Ensure the code follows modern C# 12 and .Net 10 Minimal API best practices.
 
 -- allow permissions
+4
+Enhance copilot-instructions.md file with adding Aspire parts
+prompt:
+enhance copilot-instructions.md file with adding Aspire part like use Aspire run for running distributed apps, implementing MapGroup endpoints, respect AddServiceDefaults(), and use collection expressions. Also add net10.0 and Minimal API structure conventions inte best practices and styling.
+5
+The Prompt: Order Domain Business Logic
+
+I need to implement the 'Order' domain model and its business logic in the 'ApiService' project.
+
+Please rely on the stablished custom instructions for the folder layout, endpoint mapping patterns, and DI registration. Plan and execute the following:
+
+1. Create an 'Order' model.
+2. Create 'OrderService' with an in-memory list (seed 2 example orders) and standard CRUD operations.
+3. Create 'OrderEndpoints' to expose these CRUD operations.
+4. Wire up the service and endpoints in 'Program.cs'.
+5. Add test requests for all 'Order' endpoints to '.http'.

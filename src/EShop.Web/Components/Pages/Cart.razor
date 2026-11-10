@@ -1,0 +1,132 @@
+@page "/cart"
+@inject ShoppingCartApiClient CartClient
+@inject CartStateService CartState
+
+<PageTitle>Shopping Cart</PageTitle>
+
+<h1>Shopping Cart</h1>
+
+@if (_error is not null)
+{
+    <div class="alert alert-danger" role="alert">@_error</div>
+}
+
+@if (_completedOrder is not null)
+{
+    <div class="alert alert-success" role="status">
+        Order #@_completedOrder.Id has been placed for @_completedOrder.TotalAmount.ToString("C").
+    </div>
+}
+
+@if (_isLoading)
+{
+    <p>Loading cart...</p>
+}
+else if (_cart is null || _cart.Items.Count == 0)
+{
+    <p>Your cart is empty. <a href="">Browse products.</a></p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Total</th>
+                    <th><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in _cart.Items)
+                {
+                    <tr>
+                        <td>@item.ProductName</td>
+                        <td>@item.UnitPrice.ToString("C")</td>
+                        <td>@item.Quantity</td>
+                        <td>@((item.Quantity * item.UnitPrice).ToString("C"))</td>
+                        <td><button class="btn btn-outline-danger btn-sm" @onclick="() => RemoveItemAsync(item.ProductId)">Remove</button></td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end">Total</th>
+                    <th>@_cart.TotalAmount.ToString("C")</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <section class="col-lg-6 px-0">
+        <h2 class="h4">Checkout</h2>
+        <EditForm Model="_checkoutRequest" OnValidSubmit="CheckoutAsync">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            <div class="mb-3">
+                <label class="form-label" for="customer-name">Name</label>
+                <InputText id="customer-name" class="form-control" @bind-Value="_checkoutRequest.CustomerName" />
+                <ValidationMessage For="() => _checkoutRequest.CustomerName" />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="customer-email">Email</label>
+                <InputText id="customer-email" class="form-control" @bind-Value="_checkoutRequest.CustomerEmail" />
+                <ValidationMessage For="() => _checkoutRequest.CustomerEmail" />
+            </div>
+            <button class="btn btn-primary" type="submit">Place order</button>
+        </EditForm>
+    </section>
+}
+
+@code {
+    private ShoppingCart? _cart;
+    private readonly CheckoutCartRequest _checkoutRequest = new();
+    private Order? _completedOrder;
+    private string? _error;
+    private bool _isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCartAsync();
+    }
+
+    private async Task LoadCartAsync()
+    {
+        var result = await CartClient.GetCartAsync(CartState.CartId);
+        _cart = result.IsSuccess ? result.Value : null;
+        CartState.Update(_cart);
+        _isLoading = false;
+    }
+
+    private async Task RemoveItemAsync(int productId)
+    {
+        _error = null;
+        var result = await CartClient.RemoveItemAsync(CartState.CartId, productId);
+        if (!result.IsSuccess)
+        {
+            _error = result.Error;
+            return;
+        }
+
+        _cart = result.Value;
+        CartState.Update(_cart);
+    }
+
+    private async Task CheckoutAsync()
+    {
+        _error = null;
+        var result = await CartClient.CheckoutAsync(CartState.CartId, _checkoutRequest);
+        if (!result.IsSuccess)
+        {
+            _error = result.Error;
+            return;
+        }
+
+        _completedOrder = result.Value;
+        _cart = null;
+        CartState.Update(null);
+    }
+}

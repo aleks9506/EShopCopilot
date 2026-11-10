@@ -1,7 +1,84 @@
 ﻿@page "/"
+@inject ProductApiClient ProductClient
+@inject ShoppingCartApiClient CartClient
+@inject CartStateService CartState
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Products</PageTitle>
 
-<h1>Hello, world!</h1>
+<h1>Products</h1>
 
-Welcome to your new app.
+@if (_isLoading)
+{
+    <p>Loading products...</p>
+}
+else if (_error is not null)
+{
+    <div class="alert alert-danger" role="alert">@_error</div>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+        @foreach (var product in _products)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <h2 class="h5 card-title">@product.Name</h2>
+                        <p class="card-text">@product.Description</p>
+                        <p class="fw-bold mt-auto">@product.Price.ToString("C")</p>
+                        <div class="input-group">
+                            <input class="form-control" type="number" min="1" aria-label="Quantity for @product.Name" @bind="_quantities[product.Id]" />
+                            <button class="btn btn-primary" @onclick="() => AddItemAsync(product.Id)">Add to cart</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private IReadOnlyList<Product> _products = [];
+    private readonly Dictionary<int, int> _quantities = [];
+    private string? _error;
+    private bool _isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await ProductClient.GetProductsAsync();
+        if (!result.IsSuccess)
+        {
+            _error = result.Error;
+        }
+        else
+        {
+            _products = result.Value!;
+            foreach (var product in _products)
+            {
+                _quantities[product.Id] = 1;
+            }
+        }
+
+        _isLoading = false;
+    }
+
+    private async Task AddItemAsync(int productId)
+    {
+        _error = null;
+        var quantity = _quantities[productId];
+        if (quantity <= 0)
+        {
+            _error = "Quantity must be positive.";
+            return;
+        }
+
+        var result = await CartClient.AddItemAsync(CartState.CartId, productId, quantity);
+        if (!result.IsSuccess)
+        {
+            _error = result.Error;
+            return;
+        }
+
+        CartState.Update(result.Value);
+    }
+}

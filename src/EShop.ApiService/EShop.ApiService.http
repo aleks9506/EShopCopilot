@@ -93,3 +93,66 @@ Content-Type: application/json
 DELETE {{ApiService_HostAddress}}/api/orders/2
 
 ###
+
+@ShoppingCartId = 82540685-16e6-433a-bb30-19fdb7f101f9
+
+### Get a cart that has not been created
+GET {{ApiService_HostAddress}}/api/carts/{{ShoppingCartId}}
+Accept: application/json
+
+###
+
+### Add a product to a cart
+POST {{ApiService_HostAddress}}/api/carts/{{ShoppingCartId}}/items
+Content-Type: application/json
+
+{
+  "productId": 1,
+  "quantity": 2
+}
+
+###
+
+### Add another product to the cart
+POST {{ApiService_HostAddress}}/api/carts/{{ShoppingCartId}}/items
+Content-Type: application/json
+
+{
+  "productId": 3,
+  "quantity": 1
+}
+
+###
+
+### Get the cart
+GET {{ApiService_HostAddress}}/api/carts/{{ShoppingCartId}}
+Accept: application/json
+
+###
+
+### Remove a product from the cart
+DELETE {{ApiService_HostAddress}}/api/carts/{{ShoppingCartId}}/items/3
+
+###
+
+### Checkout the cart
+POST {{ApiService_HostAddress}}/api/carts/{{ShoppingCartId}}/checkout
+Content-Type: application/json
+
+{
+  "customerName": "Jordan Smith",
+  "customerEmail": "jordan.smith@example.com"
+}
+
+###
+
+### Add an unavailable product
+POST {{ApiService_HostAddress}}/api/carts/{{ShoppingCartId}}/items
+Content-Type: application/json
+
+{
+  "productId": 999,
+  "quantity": 1
+}
+
+###

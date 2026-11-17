@@ -94,6 +94,39 @@ DELETE {{ApiService_HostAddress}}/api/orders/2
 
 ###
 
+@CustomerId = 32d9d13d-75fc-4dcf-a089-7abbfeaa6a6b
+
+### Get all customers
+GET {{ApiService_HostAddress}}/api/customers
+Accept: application/json
+
+### Get customer by ID
+GET {{ApiService_HostAddress}}/api/customers/{{CustomerId}}
+Accept: application/json
+
+### Create a new customer
+POST {{ApiService_HostAddress}}/api/customers
+Content-Type: application/json
+
+{
+  "name": "Taylor Morgan",
+  "email": "taylor.morgan@example.com"
+}
+
+### Update an existing customer
+PUT {{ApiService_HostAddress}}/api/customers/{{CustomerId}}
+Content-Type: application/json
+
+{
+  "name": "Taylor Morgan-Smith",
+  "email": "taylor.morgan@example.com"
+}
+
+### Delete a customer
+DELETE {{ApiService_HostAddress}}/api/customers/{{CustomerId}}
+
+###
+
 @ShoppingCartId = 82540685-16e6-433a-bb30-19fdb7f101f9
 
 ### Get a cart that has not been created

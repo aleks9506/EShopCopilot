@@ -5,6 +5,7 @@ namespace EShop.ApiService.Services;
 public class ShoppingCartService(ProductService productService, OrderService orderService)
 {
     public const int MaxItemQuantity = 1000;
+    public const string QuantityExceededMessage = "A cart line cannot exceed 1000 units.";
 
     private readonly Dictionary<Guid, ShoppingCart> _carts = [];
     private readonly Lock _lock = new();
@@ -19,6 +20,11 @@ public class ShoppingCartService(ProductService productService, OrderService ord
 
     public CartOperationResult AddItem(Guid cartId, int productId, int quantity)
     {
+        if (quantity > MaxItemQuantity)
+        {
+            return new(CartOperationStatus.QuantityExceeded);
+        }
+
         var product = productService.GetById(productId);
         if (product is null)
         {

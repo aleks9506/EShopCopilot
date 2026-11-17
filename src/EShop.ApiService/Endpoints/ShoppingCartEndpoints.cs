@@ -28,7 +28,7 @@ public static class ShoppingCartEndpoints
                     CartOperationStatus.Success => TypedResults.Ok(result.Cart!),
                     CartOperationStatus.QuantityExceeded => TypedResults.ValidationProblem(new Dictionary<string, string[]>
                     {
-                        [nameof(request.Quantity)] = [$"A cart line cannot exceed {ShoppingCartService.MaxItemQuantity} units."]
+                        [nameof(request.Quantity)] =                         [ShoppingCartService.QuantityExceededMessage]
                     }),
                     _ => TypedResults.NotFound()
                 };
@@ -84,10 +84,6 @@ public static class ShoppingCartEndpoints
         if (request.Quantity <= 0)
         {
             errors[nameof(request.Quantity)] = ["Quantity must be positive."];
-        }
-        else if (request.Quantity > ShoppingCartService.MaxItemQuantity)
-        {
-            errors[nameof(request.Quantity)] = [$"A cart line cannot exceed {ShoppingCartService.MaxItemQuantity} units."];
         }
 
         return errors.Count > 0 ? errors : null;

@@ -1,0 +1,88 @@
+@page "/customers"
+@inject CustomerApiClient CustomerClient
+
+<PageTitle>Customers</PageTitle>
+
+<h1>Customers</h1>
+
+@if (_error is not null)
+{
+    <div class="alert alert-danger" role="alert">@_error</div>
+}
+
+<section class="col-lg-6 px-0 mb-4">
+    <h2 class="h4">Add customer</h2>
+    <EditForm Model="_newCustomer" OnValidSubmit="CreateCustomerAsync">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        <div class="mb-3">
+            <label class="form-label" for="customer-name">Name</label>
+            <InputText id="customer-name" class="form-control" @bind-Value="_newCustomer.Name" />
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="customer-email">Email</label>
+            <InputText id="customer-email" class="form-control" @bind-Value="_newCustomer.Email" />
+        </div>
+        <button class="btn btn-primary" type="submit">Add customer</button>
+    </EditForm>
+</section>
+
+@if (_customers is null)
+{
+    <p>Loading customers...</p>
+}
+else if (_customers.Count == 0)
+{
+    <p>No customers have been created.</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>ID</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var customer in _customers)
+                {
+                    <tr>
+                        <td>@customer.Name</td>
+                        <td>@customer.Email</td>
+                        <td><code>@customer.Id</code></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private IReadOnlyList<Customer>? _customers;
+    private Customer _newCustomer = new();
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await CustomerClient.GetCustomersAsync();
+        _customers = result.Value;
+        _error = result.Error;
+    }
+
+    private async Task CreateCustomerAsync()
+    {
+        _error = null;
+        var result = await CustomerClient.CreateCustomerAsync(_newCustomer);
+        if (!result.IsSuccess)
+        {
+            _error = result.Error;
+            return;
+        }
+
+        _customers = [.. (_customers ?? []), result.Value!];
+        _newCustomer = new();
+    }
+}

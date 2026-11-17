@@ -1,0 +1,84 @@
+# Checkout lifecycle: create cart -> add product -> checkout -> verify cart cleared + order created.
+# Run the requests top to bottom (VS Code REST Client syntax). Data is in memory and resets when the API restarts.
+# Carts are created implicitly by the first "add item" call, using the client-supplied cart ID below.
+# The cart is removed on successful checkout, so the script can be re-run with the same ID.
+
+@ApiService_HostAddress = http://localhost:5432
+@CartId = 5f0c7d1e-3b8a-4a6e-9c52-1d2e3f4a5b6c
+@ProductId = 1
+@Quantity = 2
+@CustomerName = Jordan Smith
+@CustomerEmail = jordan.smith@example.com
+
+### Step 0 (precondition): the cart must not exist yet
+# Expect: 404 Not Found
+GET {{ApiService_HostAddress}}/api/carts/{{CartId}}
+Accept: application/json
+
+### Step 0b (precondition): read the product so prices can be compared later
+# Expect: 200 OK; note "price" (seed value 199.99 for product 1)
+# @name product
+GET {{ApiService_HostAddress}}/api/products/{{ProductId}}
+Accept: application/json
+
+### Step 1: create the cart by adding the first item
+# Expect: 200 OK
+#   cartId == {{CartId}}
+#   items.length == 1; items[0].productId == {{ProductId}}; items[0].quantity == {{Quantity}}
+#   items[0].unitPrice == product price; itemCount == {{Quantity}}
+#   totalAmount == quantity * unitPrice
+# @name addItem
+POST {{ApiService_HostAddress}}/api/carts/{{CartId}}/items
+Content-Type: application/json
+
+{
+  "productId": {{ProductId}},
+  "quantity": {{Quantity}}
+}
+
+### Step 1b: confirm the cart now exists and matches the add response
+# Expect: 200 OK; same items, itemCount and totalAmount as Step 1
+GET {{ApiService_HostAddress}}/api/carts/{{CartId}}
+Accept: application/json
+
+### Step 2: checkout the cart
+# Expect: 201 Created, Location: /api/orders/{id}
+#   id > 0; status == "Pending"; customerName/customerEmail match the request
+#   items[0].productId == {{ProductId}}; items[0].quantity == {{Quantity}}
+#   totalAmount == the cart totalAmount from Step 1
+# @name checkout
+POST {{ApiService_HostAddress}}/api/carts/{{CartId}}/checkout
+Content-Type: application/json
+
+{
+  "customerName": "{{CustomerName}}",
+  "customerEmail": "{{CustomerEmail}}"
+}
+
+### Step 3a: verify the cart was cleared
+# Expect: 404 Not Found (cart is deleted after checkout)
+GET {{ApiService_HostAddress}}/api/carts/{{CartId}}
+Accept: application/json
+
+### Step 3b: verify the order was created (ID captured from the checkout response)
+# Expect: 200 OK; body identical to the Step 2 response
+#   id == {{checkout.response.body.$.id}}; status == "Pending"
+GET {{ApiService_HostAddress}}/api/orders/{{checkout.response.body.$.id}}
+Accept: application/json
+
+### Step 3c: verify the order appears in the order list
+# Expect: 200 OK; array contains an order with id == {{checkout.response.body.$.id}}
+GET {{ApiService_HostAddress}}/api/orders
+Accept: application/json
+
+### Negative check: checkout again with the same (now removed) cart
+# Expect: 404 Not Found (no duplicate order)
+POST {{ApiService_HostAddress}}/api/carts/{{CartId}}/checkout
+Content-Type: application/json
+
+{
+  "customerName": "{{CustomerName}}",
+  "customerEmail": "{{CustomerEmail}}"
+}
+
+###
